@@ -20,6 +20,7 @@ be needed for npm ci; no sibling repository is required.
 | Architecture | `npm run check:architecture` | Folder/API/state/inline/BEM/typed-code guard; >230 component lines requests review |
 | Dev server | `npm start` | Port 4201; no backend supplied |
 | Local bundle | `npm run dev:bundle` | Production watch + static CORS server; avoid competing servers |
+| Bundle runner tests | `node --test testing/scripts/dev-bundle.test.mjs` | Startup and child-process supervision; no server or build required |
 | Build | `npm run build` | Production federation bundle |
 | Isolated build | `npm run build -- --output-path dist/starter-verification` | Avoid overwriting an existing watcher output |
 | Tests | `npm test -- --watch=false --browsers=ChromeHeadless` | HTTP doubles; set CHROME_BIN when needed |
@@ -27,6 +28,8 @@ be needed for npm ci; no sibling repository is required.
 
 Specs are under testing/app, mirroring src/app; synthetic DTOs live in
 testing/fixtures. See [testing guide](../testing/README.md) for focused commands.
+The bundle runner uses only Node built-ins and must remain self-contained when
+copied into generated remotes.
 
 ## Verification and automation
 

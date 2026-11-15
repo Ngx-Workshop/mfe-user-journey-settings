@@ -1,4 +1,3 @@
-import { errorCode, errorMessage } from "../models/errors.js";
 // Copied into generated MFEs. Supervise both processes so Ctrl+C stops both.
 import { spawn } from "node:child_process";
 const npm = process.env.npm_execpath;
@@ -24,7 +23,7 @@ function stop(code = 0) {
                 process.kill(-child.pid, "SIGTERM");
             }
             catch (error) {
-                if (errorCode(error) !== "ESRCH")
+                if (!(error instanceof Error && "code" in error && error.code === "ESRCH"))
                     throw error;
             }
         }
@@ -34,7 +33,7 @@ process.on("SIGINT", () => stop(130));
 process.on("SIGTERM", () => stop(143));
 for (const child of children) {
     child.on("error", (error) => {
-        console.error(errorMessage(error));
+        console.error(error instanceof Error ? error.message : String(error));
         stop(1);
     });
     child.on("exit", (code) => stop(code ?? 1));
