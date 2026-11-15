@@ -18,6 +18,11 @@ module.exports = withModuleFederationPlugin({
       strictVersion: true,
       requiredVersion: '21.1.0',
     },
+    '@angular/core/rxjs-interop': {
+      singleton: true,
+      strictVersion: true,
+      requiredVersion: '21.1.0',
+    },
     '@angular/common': {
       singleton: true,
       strictVersion: true,
@@ -66,6 +71,12 @@ module.exports = withModuleFederationPlugin({
       singleton: true,
       strictVersion: true,
       requiredVersion: '2.8.1',
+    },
+
+    '@tmdjr/ngx-theme-picker': {
+      singleton: true,
+      strictVersion: true,
+      requiredVersion: '21.0.6',
     },
 
     // Metadata service

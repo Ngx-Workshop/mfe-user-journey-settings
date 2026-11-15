@@ -9,6 +9,8 @@ import {
   provideZonelessChangeDetection,
 } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
+import { provideRouter } from '@angular/router';
+import { settingsRoutes } from './features/settings/pages/settings.routes';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 
 export const appConfig: ApplicationConfig = {
@@ -17,6 +19,7 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     provideAnimationsAsync(),
     provideHttpClient(withInterceptorsFromDi()),
+    provideRouter(settingsRoutes),
     importProvidersFrom(ReactiveFormsModule),
   ],
 };

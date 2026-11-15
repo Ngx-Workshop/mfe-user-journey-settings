@@ -1,11 +1,25 @@
-# mfe-user-journey-settings integration checklist
+# Settings integration checklist
 
-Register in https://admin.ngx-workshop.io/list-mfe-remotes with name mfe-user-journey-settings, role user-journey, and remote URL https://beta.ngx-workshop.io/remotes/mfe-user-journey-settings/remoteEntry.js.
-Use http://localhost:4201/remoteEntry.js for a session-local development override.
-Preserved exports: ./Component (default App) and ./Routes (named Routes).
-Deployment directory: /opt/mfe-remotes/mfe-user-journey-settings/.
-The example client still uses /api/example-crud and the published seed service contracts; replace them when implementing your domain.
+- Registry name: mfe-user-journey-settings
+- Remote type: user journey with routes
+- Admin shell path: /settings
+- Production entry: https://beta.ngx-workshop.io/remotes/mfe-user-journey-settings/remoteEntry.js
+- Local override: http://localhost:4201/remoteEntry.js
+- Exports: ./Component (default App), ./Routes (named Routes)
+- Deployment directory: /opt/mfe-remotes/mfe-user-journey-settings/
 
-Scaffolding saves seed deployment examples in .ngx-workshop/workflows. Run ngx-workshop deploy . to publish and deploy this project. For services, the CLI updates/pushes Nginx and waits for its deployment to succeed before dispatching service deployment. Configure Actions secrets first; see the CLI deployment guide. Contracts publishing and MFE registration remain separate operations.
+Use the authenticated shell to verify GET and PATCH /api/user-metadata. Use a
+dedicated test account for an integration write. Check that account details
+appear, a profile change survives reload, and the appearance controls agree
+with the header's theme picker on the same origin.
 
-The inherited architecture/development docs describe example behavior; the identity, port, and route settings in this file take precedence. Update those docs and AGENTS.md after implementing the product. Existing source-baseline commits refer to the seed, not this new repository.
+## Account and avatar rollout
+
+Deploy the auth service with GET /api/auth/sign-in-methods before using the
+provider-backed sections in the hosted remote. The existing /api/auth/ proxy
+forwards this path. The response contains `hasPassword: boolean` and
+`providers: { provider: 'google' | 'github' | 'apple'; avatarUrl?: string }[]`.
+Existing Google and GitHub accounts acquire their photos on the next successful
+sign-in with the corresponding provider. General continues to support custom
+photos and initials during an auth API outage. Terms and agreements awaits the
+published document URLs.

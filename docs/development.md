@@ -26,8 +26,8 @@ be needed for npm ci; no sibling repository is required.
 | Tests | `npm test -- --watch=false --browsers=ChromeHeadless` | HTTP doubles; set CHROME_BIN when needed |
 | Types | `npx tsc --noEmit --noUnusedLocals --noUnusedParameters -p tsconfig.app.json` | Source types/unused symbols |
 
-Specs are under testing/app, mirroring src/app; synthetic DTOs live in
-testing/fixtures. See [testing guide](../testing/README.md) for focused commands.
+Specs are under testing/app and use synthetic profile records. See the
+[testing guide](../testing/README.md).
 The bundle runner uses only Node built-ins and must remain self-contained when
 copied into generated remotes.
 
@@ -40,20 +40,10 @@ production build. Deployment also runs the architecture guard before building.
 Auth/gateway/host integration must be verified separately with test records.
 No end-to-end framework or general-purpose lint dependency is introduced.
 
-For UI changes inspect loading/empty/error/success states, keyboard form submission,
-validation, dialog retry and narrow layouts. Static bundle serving does not proxy
-/api; supply an explicit local gateway or synthetic fixtures. Host development
-uses the platform's session-local remote override for localhost:4201/remoteEntry.js.
-Standalone appConfig is not installed by host remote loading.
+For UI changes inspect loading, retry, validation, save feedback, keyboard
+submission and narrow layouts. The static bundle server does not proxy /api.
+Use the signed-in host with a local override for localhost:4201/remoteEntry.js.
+Restart the watch process after changes to federation or Angular build config.
 
-## Current limits and repaired starter defects
-
-The obsolete title test, component API coupling, missing subscription teardown,
-optimized Angular federation initialization, missing standalone Material theme,
-double-slash detail URLs, unsafe casts, partial-address acceptance and false/blank
-update omission are repaired. Save failures retain the editor and its values.
-The generated DTO does not support removing a stored address; blank address edits
-preserve it and the UI explains this. No auth policy, producer change, deployment
-or live-data test is part of this starter upgrade.
-
-See [001 handoff](../specs/001-mvvm-starter/handoff.md) for actual results and limits.
+Production HTML leaves the standalone icon font link to the browser. The
+build can finish without fetching Google Fonts.

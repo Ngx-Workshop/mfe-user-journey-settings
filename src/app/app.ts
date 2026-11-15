@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ExampleMongodbDocListComponent } from './features/example-documents/pages/catalog/example-mongodb-doc-list.component';
+import { SettingsPage } from './features/settings/pages/settings.page';
 
 @Component({
   selector: 'mfe-user-journey-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ExampleMongodbDocListComponent],
-  template: `<ngx-example-mongodb-doc-list />`,
+  imports: [SettingsPage],
+  template: '<ngx-settings-page />',
   styles: [':host { display: block; }'],
 })
 export class App {}

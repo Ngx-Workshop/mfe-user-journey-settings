@@ -1,8 +1,8 @@
 # Agent entry point — mfe-user-journey-settings
 
-This repository is the Angular remote seed for Ngx-Workshop. Assume you have
-access to this repository only. The shell, gateway, services, and shared libraries
-are separate repositories; their source is not required to understand this seed.
+This repository owns the Ngx-Workshop Settings journey. The shell, gateway,
+services and shared libraries are separate repositories. This checkout documents
+the interfaces needed for local development.
 
 ## Read before implementation
 
@@ -12,7 +12,6 @@ are separate repositories; their source is not required to understand this seed.
 4. [Workflow](.specify/README.md): specify → plan → tasks → implement → verify.
 5. The relevant feature folder listed in [specs](specs/README.md), if one exists.
 
-For a newly cloned product repository, also follow [seed adoption](docs/seed-adoption.md).
 All links above resolve within this checkout. Do not assume a sibling repository exists.
 
 ## Working rules
