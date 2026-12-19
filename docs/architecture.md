@@ -36,7 +36,18 @@ the shell's Angular 21.1.0, RxJS 7.8.2, NgxUserMetadataService 21.0.7 and
 ThemePickerService 21.0.6 as shared singletons. Angular core/rxjs-interop is
 also shared so the remote's lifecycle helpers use the host injection context.
 The standalone app config provides HTTP and emits the design-system theme.
-The federated UI uses design tokens installed by its host.
+The App route host separates the outer `ngx-learner-theme` semantic scope from
+the inner `ngx-design-system` Material adapter supplied by the workshop shell.
+Standalone builds emit the released full theme once; federation does not import
+that global stylesheet. The design-system package 21.0.11 is a strict singleton.
+
+The settings layout uses the released `NgxPanel` around its existing child outlet,
+with an empty heading/eyebrow to preserve the native Settings h1 and child h2s.
+Profile commands, retry/sign-in links and Appearance choices use `NgxButton`
+on real Material buttons. Profile feedback and connection labels use
+`NgxInlineStatus`; existing status/alert containers retain announcement ownership.
+Forms, disabled fieldsets, avatar validation/fallback, section links and drafts
+remain owned by their original components and view models.
 
 ## External contracts
 

@@ -6,12 +6,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { NgxButton, NgxInlineStatus } from '@tmdjr/ngx-workshop-design-system';
 import { avatarUrl, type ProfileDraft } from '../models/profile';
 
 @Component({
   selector: 'ngx-profile-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatIcon, MatInputModule],
+  imports: [ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatIcon, MatInputModule, NgxButton, NgxInlineStatus],
   template: `
     <section aria-labelledby="profile-heading">
       <header class="profile__heading">
@@ -66,20 +67,24 @@ import { avatarUrl, type ProfileDraft } from '../models/profile';
 
         <div class="profile__footer">
           <p class="profile__status" role="status">
-            @if (saving()) { Saving profile… }
-            @else if (feedback()?.kind === 'saved') { {{ feedback()?.message }} }
-            @else if (hasChanges()) { Unsaved changes }
+            @if (saving()) { <ngx-inline-status label="Saving profile…" tone="info" /> }
+            @else if (feedback()?.kind === 'saved') {
+              <ngx-inline-status [label]="feedback()!.message" tone="success" />
+            }
+            @else if (hasChanges()) { <ngx-inline-status label="Unsaved changes" tone="warning" /> }
           </p>
           <div class="profile__actions">
-            <button mat-button type="button" [disabled]="saving() || !hasChanges()"
+            <button mat-button ngxButton shape="beveled" surface="outline" type="button" [disabled]="saving() || !hasChanges()"
                     (click)="discardRequested.emit()">Discard</button>
-            <button mat-flat-button type="submit" [disabled]="saving() || !hasChanges()">
+            <button mat-flat-button ngxButton shape="beveled" type="submit" [disabled]="saving() || !hasChanges()">
               Save changes
             </button>
           </div>
         </div>
         @if (feedback()?.kind === 'error') {
-          <p class="profile__error" role="alert">{{ feedback()?.message }}</p>
+          <p class="profile__error" role="alert">
+            <ngx-inline-status [label]="feedback()!.message" tone="error" />
+          </p>
         }
       </form>
     </section>

@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { ActivatedRoute } from '@angular/router';
+import { NgxButton, NgxInlineStatus } from '@tmdjr/ngx-workshop-design-system';
 import { avatarUrl } from '../models/profile';
 import { providerNames, type SignInProvider } from '../models/sign-in-methods';
 import { SignInMethodsViewModel } from './sign-in-methods.view-model';
@@ -10,7 +11,7 @@ import { SignInMethodsViewModel } from './sign-in-methods.view-model';
 @Component({
   selector: 'ngx-sign-in-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatIcon],
+  imports: [MatButtonModule, MatIcon, NgxButton, NgxInlineStatus],
   template: `
     <section aria-labelledby="sign-in-heading">
       <header class="sign-in__heading">
@@ -25,7 +26,7 @@ import { SignInMethodsViewModel } from './sign-in-methods.view-model';
         }
         @case ('error') {
           <p role="alert">Your sign-in methods are unavailable right now.</p>
-          <button mat-stroked-button type="button" (click)="access.retry()">Try again</button>
+          <button mat-stroked-button ngxButton shape="beveled" surface="outline" type="button" (click)="access.retry()">Try again</button>
         }
         @case ('ready') {
           @if (security) {
@@ -51,15 +52,15 @@ import { SignInMethodsViewModel } from './sign-in-methods.view-model';
                     <span class="sign-in__photo" aria-hidden="true">{{ account.name[0] }}</span>
                   }
                   <span>{{ account.name }}</span>
-                  <span class="sign-in__status" [class.sign-in__status--connected]="account.connected">
-                    {{ account.connected ? 'Connected' : 'Not connected' }}
-                  </span>
+                  <ngx-inline-status class="sign-in__status"
+                    [label]="account.connected ? 'Connected' : 'Not connected'"
+                    [tone]="account.connected ? 'success' : 'neutral'" />
                 </li>
               }
             </ul>
             @if (summary.methods.hasPassword && canConnect()) {
               <p>To connect Google or GitHub to your existing account, choose the provider at sign-in using the same verified email, then confirm your NGX Workshop password.</p>
-              <a mat-stroked-button [href]="signInUrl">Go to sign-in</a>
+              <a mat-stroked-button ngxButton shape="beveled" surface="outline" [href]="signInUrl">Go to sign-in</a>
             }
           }
         }
@@ -91,8 +92,8 @@ import { SignInMethodsViewModel } from './sign-in-methods.view-model';
       object-fit: cover;
       background: var(--ngx-color-surface-high);
     }
-    .sign-in__status, dd { margin: 0 0 0 auto; color: var(--ngx-color-muted); }
-    .sign-in__status--connected { color: var(--ngx-color-success); }
+    .sign-in__status, dd { margin: 0 0 0 auto; }
+    dd { color: var(--ngx-color-muted); }
   `],
 })
 export class SignInSettings {

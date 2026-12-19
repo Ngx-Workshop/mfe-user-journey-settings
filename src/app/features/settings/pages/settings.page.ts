@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink, RouterLinkActive, RouterOutlet, type IsActiveMatchOptions } from '@angular/router';
+import { NgxPanel } from '@tmdjr/ngx-workshop-design-system';
 import { SettingsViewModel } from './settings.view-model';
 import { SignInMethodsViewModel } from './sign-in-methods.view-model';
 
@@ -8,7 +9,7 @@ import { SignInMethodsViewModel } from './sign-in-methods.view-model';
   selector: 'ngx-settings-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [SettingsViewModel, SignInMethodsViewModel],
-  imports: [MatIcon, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [MatIcon, RouterLink, RouterLinkActive, RouterOutlet, NgxPanel],
   template: `
     <div class="settings">
       <header class="settings__intro"><h1>Settings</h1></header>
@@ -27,9 +28,9 @@ import { SignInMethodsViewModel } from './sign-in-methods.view-model';
             }
           </ul>
         </nav>
-        <div class="settings__panel">
+        <ngx-panel class="settings__panel" heading="" eyebrow="" background="solid">
           <router-outlet />
-        </div>
+        </ngx-panel>
       </div>
     </div>
   `,
@@ -88,13 +89,7 @@ import { SignInMethodsViewModel } from './sign-in-methods.view-model';
     }
     .settings__link--active mat-icon { color: inherit; }
     .settings__panel {
-      box-sizing: border-box;
       min-width: 0;
-      padding: clamp(1rem, 2.5vw, 1.5rem);
-      border: 1px solid var(--ngx-color-border);
-      border-top-color: color-mix(in srgb, var(--ngx-color-primary) 65%, var(--ngx-color-border));
-      border-radius: .55rem;
-      background: var(--ngx-color-surface);
     }
     @media (max-width: 760px) {
       .settings__layout { grid-template-columns: minmax(0, 1fr); }

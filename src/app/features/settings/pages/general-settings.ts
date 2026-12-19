@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
+import { NgxButton } from '@tmdjr/ngx-workshop-design-system';
 import { ProfileEditor } from '../components/profile-editor';
 import { SettingsViewModel } from './settings.view-model';
 import { SignInMethodsViewModel } from './sign-in-methods.view-model';
@@ -8,7 +9,7 @@ import { SignInMethodsViewModel } from './sign-in-methods.view-model';
 @Component({
   selector: 'ngx-general-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatIcon, ProfileEditor],
+  imports: [MatButtonModule, MatIcon, ProfileEditor, NgxButton],
   template: `
     @let state = vm.loadStateView();
     <div [attr.aria-busy]="state.status === 'loading'">
@@ -19,7 +20,7 @@ import { SignInMethodsViewModel } from './sign-in-methods.view-model';
         @case ('error') {
           <h2>Profile</h2>
           <p class="general__message" role="alert">{{ state.message }}</p>
-          <button mat-stroked-button type="button" (click)="vm.retryLoad()">Try again</button>
+          <button mat-stroked-button ngxButton shape="beveled" surface="outline" type="button" (click)="vm.retryLoad()">Try again</button>
         }
         @case ('ready') {
           <ngx-profile-editor

@@ -42,6 +42,25 @@ No end-to-end framework or general-purpose lint dependency is introduced.
 
 For UI changes inspect loading, retry, validation, save feedback, keyboard
 submission and narrow layouts. The static bundle server does not proxy /api.
+The settings journey specs exercise the released panel/buttons/statuses together
+with the real form, all child routes, save retry, avatars and Appearance controls.
+Federated light/dark scope, detached overlays and cross-remote isolation require
+separate guarded browser checks with synthetic APIs; unit/build success alone
+does not certify the mounted host.
+
+Current design-system slice: architecture and strict source types passed; the
+focused real form/route suite passed 7 tests and both isolated production builds
+succeeded. Guarded mounted diagnostics reached all five standalone and federated
+sections, real theme choices, save failure/retry/success, retained drafts and
+390px layouts. Discard resets native fields before a zoneless render updates
+disabled buttons: the diagnostic observed both commands disabled within 18ms
+against the synthetic saved profile. The browser check retains a bounded 2s
+disabled-state assertion, not a delay or a forced focus/state change.
+
+External icon-font requests are blocked, never fetched, during guarded checks.
+They require exact source URL/request-failure correlation. Development-host
+composition is not production-host certification; rapid route-transition
+overlap and full theme-family palette parity remain separate gates.
 Use the signed-in host with a local override for localhost:4201/remoteEntry.js.
 Restart the watch process after changes to federation or Angular build config.
 

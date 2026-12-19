@@ -72,6 +72,11 @@ describe('User settings journey', () => {
   it('loads the current account and retries an unavailable read', () => {
     loadAccess();
     expect(page.querySelector('h1')?.textContent).toBe('Settings');
+    expect(page.classList.contains('ngx-learner-theme')).toBeTrue();
+    expect(page.querySelector('.ngx-design-system ngx-settings-page ngx-panel router-outlet')).not.toBeNull();
+    expect(page.querySelector('ngx-panel mat-card-subtitle')?.textContent?.trim()).toBe('');
+    expect(page.textContent).not.toContain('Workshop module');
+    expect(page.querySelector('nav[aria-label="Settings sections"] a')?.getAttribute('aria-current')).toBe('page');
     expect(page.textContent).toContain('Loading your profile');
     http.expectOne({ url: endpoint, method: 'GET' }).flush(null, {
       status: 503, statusText: 'Unavailable',
@@ -85,6 +90,10 @@ describe('User settings journey', () => {
     expect(page.textContent).toContain(profile.email!);
     expect(page.textContent).toContain('Publisher');
     expect(page.querySelector<HTMLInputElement>('input[autocomplete="given-name"]')?.value).toBe('Taylor');
+    expect(page.querySelector<HTMLInputElement>('input[autocomplete="family-name"]')?.value).toBe('Lee');
+    expect(page.querySelector('input[autocomplete="photo"]')?.getAttribute('type')).toBe('url');
+    expect(Array.from(page.querySelectorAll('mat-label'), label => label.textContent?.trim()))
+      .toEqual(['Avatar URL', 'First name', 'Last name', 'Bio']);
     expect(page.querySelector('input[type="email"], input[formcontrolname="role"]')).toBeNull();
     expect(button('Save changes').disabled).toBeTrue();
   });
@@ -96,14 +105,26 @@ describe('User settings journey', () => {
 
     edit('input[autocomplete="given-name"]', ' Jordan ');
     edit('textarea', '');
+    expect(page.querySelector('[role="status"] ngx-inline-status')?.getAttribute('data-tone')).toBe('warning');
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('Unsaved changes');
     button('Save changes').click();
     button('Save changes').click();
     const request = http.expectOne({ url: endpoint, method: 'PATCH' });
     expect(request.request.body).toEqual({ firstName: 'Jordan', description: '' });
+    fixture.detectChanges();
+    expect(page.querySelector<HTMLFieldSetElement>('fieldset[aria-label="Profile information"]')?.disabled).toBeTrue();
+    expect(button('Save changes').disabled).toBeTrue();
+    expect(button('Discard').disabled).toBeTrue();
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('Saving profile');
+    expect(page.querySelector('[role="status"] ngx-inline-status')?.getAttribute('data-tone')).toBe('info');
 
     request.flush(null, { status: 503, statusText: 'Unavailable' });
     fixture.detectChanges();
     expect(page.querySelector('[role="alert"]')?.textContent).toContain('Your edits are still here');
+    expect(page.querySelector('[role="alert"] ngx-inline-status')?.getAttribute('data-tone')).toBe('error');
+    expect(page.querySelector<HTMLFieldSetElement>('fieldset[aria-label="Profile information"]')?.disabled).toBeFalse();
+    expect(button('Save changes').disabled).toBeFalse();
+    expect(button('Discard').disabled).toBeFalse();
     expect(page.querySelector<HTMLTextAreaElement>('textarea')?.value).toBe('');
     expect(page.textContent).toContain('JL');
 
@@ -113,6 +134,7 @@ describe('User settings journey', () => {
     fixture.detectChanges();
 
     expect(page.querySelector('[role="status"]')?.textContent).toContain('Profile saved.');
+    expect(page.querySelector('[role="status"] ngx-inline-status')?.getAttribute('data-tone')).toBe('success');
     expect(button('Save changes').disabled).toBeTrue();
     expect(TestBed.inject(NgxUserMetadataService).userMetadata()).toEqual(updated);
   });
@@ -168,8 +190,13 @@ describe('User settings journey', () => {
     await fixture.fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/settings/linked-accounts');
     expect(linked.getAttribute('aria-current')).toBe('page');
-    expect(page.textContent).toMatch(/GitHub\s+Connected/);
-    expect(page.textContent).toMatch(/Google\s+Not connected/);
+    const connectionStates = Array.from(page.querySelectorAll('.sign-in__row'), row => [
+      row.querySelector(':scope > span:not([aria-hidden])')?.textContent?.trim(),
+      row.querySelector('ngx-inline-status')?.textContent?.trim(),
+      row.querySelector('ngx-inline-status')?.getAttribute('data-tone'),
+    ]);
+    expect(connectionStates)
+      .toEqual([['Google', 'Not connected', 'neutral'], ['GitHub', 'Connected', 'success']]);
 
     await fixture.navigateByUrl('/settings/security');
     expect(page.textContent).toContain('NGX Workshop password');
@@ -195,6 +222,8 @@ describe('User settings journey', () => {
 
     const photo = () => page.querySelector<HTMLImageElement>('.profile__avatar img');
     expect(photo()?.getAttribute('src')).toBe(customAvatar);
+    expect(photo()?.getAttribute('referrerpolicy')).toBe('no-referrer');
+    expect(photo()?.getAttribute('alt')).toBe('');
     edit('input[type="url"]', '');
     expect(photo()?.getAttribute('src')).toBe(googleAvatar);
     photo()?.dispatchEvent(new Event('error'));
@@ -204,5 +233,26 @@ describe('User settings journey', () => {
     fixture.detectChanges();
     expect(photo()).toBeNull();
     expect(page.querySelector('.profile__avatar')?.textContent).toContain('TL');
+  });
+
+  it('retries linked-account loading and retains the security and terms child headings', async () => {
+    const pendingProfile = http.expectOne(endpoint);
+    access.flush(null, { status: 503, statusText: 'Unavailable' });
+    await fixture.navigateByUrl('/settings/linked-accounts');
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('sign-in methods are unavailable');
+    button('Try again').click();
+    http.expectOne(signInMethods).flush({
+      hasPassword: true, providers: [{ provider: 'github' }],
+    });
+    fixture.detectChanges();
+    expect(page.querySelector('h2')?.textContent).toBe('Linked accounts');
+    expect(page.querySelector('[role="alert"]')).toBeNull();
+    await fixture.navigateByUrl('/settings/security');
+    expect(page.querySelector('h2')?.textContent).toBe('Security');
+    expect(page.querySelector('dd')?.textContent).toBe('Enabled');
+    await fixture.navigateByUrl('/settings/terms-and-agreements');
+    expect(page.querySelector('h2')?.textContent).toBe('Terms and agreements');
+    expect(page.querySelector('nav a[aria-current="page"]')?.textContent).toContain('Terms and agreements');
+    pendingProfile.flush(profile);
   });
 });

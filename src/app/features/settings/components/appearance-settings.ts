@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { ThemePickerService } from '@tmdjr/ngx-theme-picker';
+import { NgxButton } from '@tmdjr/ngx-workshop-design-system';
 
 @Component({
   selector: 'ngx-appearance-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatIcon],
+  imports: [MatIcon, MatButtonModule, NgxButton],
   template: `
     <section aria-labelledby="appearance-heading">
       <header class="appearance__heading">
@@ -20,7 +22,7 @@ import { ThemePickerService } from '@tmdjr/ngx-theme-picker';
         <legend>Theme</legend>
         <div class="appearance__grid">
           @for (theme of themes; track theme.name) {
-            <button type="button" class="appearance__choice"
+            <button mat-stroked-button ngxButton shape="beveled" surface="outline" motion="none" type="button" class="appearance__choice"
                     [attr.aria-pressed]="picker.currentTheme() === theme.name"
                     (click)="picker.userSelectedTheme.set(theme.name)">
               <span class="appearance__swatch" [style.background-color]="theme.color"></span>
@@ -33,11 +35,11 @@ import { ThemePickerService } from '@tmdjr/ngx-theme-picker';
       <fieldset class="appearance__choices" [disabled]="darkOnly()">
         <legend>Color mode</legend>
         <div class="appearance__grid">
-          <button type="button" class="appearance__choice"
+          <button mat-stroked-button ngxButton shape="beveled" surface="outline" motion="none" type="button" class="appearance__choice"
                   [attr.aria-pressed]="!isDark()" (click)="picker.darkMode.set(false)">
             <mat-icon aria-hidden="true">light_mode</mat-icon> Light
           </button>
-          <button type="button" class="appearance__choice"
+          <button mat-stroked-button ngxButton shape="beveled" surface="outline" motion="none" type="button" class="appearance__choice"
                   [attr.aria-pressed]="isDark()" (click)="picker.darkMode.set(true)">
             <mat-icon aria-hidden="true">dark_mode</mat-icon> Dark
           </button>
